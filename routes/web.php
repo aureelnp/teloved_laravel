@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/categories');
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
 
 Route::get('/categories', function () {
     return view('categories.index');

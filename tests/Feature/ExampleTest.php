@@ -8,12 +8,12 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * The application root redirects to the category page.
+     * A basic test example.
      */
-    public function test_the_application_redirects_to_categories(): void
+    public function test_the_application_returns_a_successful_response(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/categories');
+        $response->assertStatus(200);
     }
 }
