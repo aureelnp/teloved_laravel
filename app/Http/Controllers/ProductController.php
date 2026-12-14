@@ -24,6 +24,14 @@ class ProductController extends Controller
             $query->where('category_id', $request->input('category_id'));
         }
 
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->input('user_id'));
+        }
+
+        if ($request->filled('moderation_status')) {
+            $query->where('moderation_status', $request->input('moderation_status'));
+        }
+
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -95,6 +103,36 @@ class ProductController extends Controller
             return $this->success(null, 'Produk berhasil dihapus.');
         } catch (\Throwable $exception) {
             return $this->handleException($exception, 'Gagal menghapus produk.');
+        }
+    }
+
+    /**
+     * Moderate a product (Admin: approve, reject, or deactivate).
+     */
+    public function moderate(Request $request, Product $product): JsonResponse
+    {
+        $validated = $request->validate([
+            'moderation_status' => ['required', 'string', 'in:approved,rejected,inactive,pending'],
+            'rejection_reason' => ['nullable', 'string', 'max:1000', 'required_if:moderation_status,rejected'],
+        ], [
+            'moderation_status.required' => 'Status moderasi wajib diisi.',
+            'moderation_status.in' => 'Status moderasi harus approved, rejected, inactive, atau pending.',
+            'rejection_reason.required_if' => 'Alasan penolakan wajib diisi jika produk ditolak.',
+        ]);
+
+        try {
+            $product->update([
+                'moderation_status' => $validated['moderation_status'],
+                'rejection_reason' => $validated['rejection_reason'] ?? null,
+                'is_active' => $validated['moderation_status'] === 'approved',
+            ]);
+
+            return $this->success(
+                $product->refresh()->load(['category', 'user']),
+                'Status moderasi produk berhasil diperbarui.'
+            );
+        } catch (\Throwable $exception) {
+            return $this->handleException($exception, 'Gagal memoderasi produk.');
         }
     }
 }

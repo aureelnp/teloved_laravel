@@ -39,6 +39,7 @@ class UpdateCategoryRequest extends FormRequest
                 Rule::unique('categories', 'slug')->ignore($this->route('category')),
             ],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'is_electronic' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

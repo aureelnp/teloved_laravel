@@ -25,6 +25,7 @@ class StoreCategoryRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:255', 'unique:categories,name'],
             'slug' => ['sometimes', 'string', 'alpha_dash', 'max:255', 'unique:categories,slug'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'is_electronic' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

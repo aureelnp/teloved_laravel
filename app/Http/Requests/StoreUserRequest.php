@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
@@ -24,6 +25,8 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['sometimes', 'string', Rule::in(['buyer', 'seller', 'admin'])],
+            'status' => ['sometimes', 'string', Rule::in(['active', 'blocked'])],
             'password' => ['required', 'string', 'min:8', 'max:255'],
         ];
     }

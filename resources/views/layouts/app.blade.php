@@ -73,6 +73,14 @@
                            class="px-3.5 py-2 rounded-xl text-xs font-medium transition-colors {{ request()->routeIs('users.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50' }}">
                             Manajemen User
                         </a>
+                        <a href="{{ route('orders.view') }}" 
+                           class="px-3.5 py-2 rounded-xl text-xs font-medium transition-colors {{ request()->routeIs('orders.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50' }}">
+                            Pesanan & Bayar
+                        </a>
+                        <a href="{{ route('interactions.view') }}" 
+                           class="px-3.5 py-2 rounded-xl text-xs font-medium transition-colors {{ request()->routeIs('interactions.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50' }}">
+                            Wishlist & Chat
+                        </a>
                     </nav>
                 </div>
 
@@ -100,6 +108,12 @@
             </a>
             <a href="{{ route('users.view') }}" class="block px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('users.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600' }}">
                 Manajemen User
+            </a>
+            <a href="{{ route('orders.view') }}" class="block px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('orders.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600' }}">
+                Pesanan & Bayar
+            </a>
+            <a href="{{ route('interactions.view') }}" class="block px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('interactions.view') ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600' }}">
+                Wishlist & Chat
             </a>
         </div>
     </header>

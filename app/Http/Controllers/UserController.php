@@ -28,6 +28,14 @@ class UserController extends Controller
             });
         }
 
+        if ($request->filled('role')) {
+            $query->where('role', $request->input('role'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
         $perPage = (int) $request->input('per_page', 15);
         $users = $query->latest('id')->paginate($perPage);
 

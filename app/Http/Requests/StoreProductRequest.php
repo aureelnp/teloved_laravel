@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
@@ -30,6 +31,10 @@ class StoreProductRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'stock' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
+            'moderation_status' => ['sometimes', 'string', Rule::in(['pending', 'approved', 'rejected', 'inactive'])],
+            'video_url' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'serial_number' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'rejection_reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
         ];
     }
 
