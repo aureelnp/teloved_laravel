@@ -142,4 +142,119 @@ export const Api = {
             method: 'DELETE',
         });
     },
+
+    // Product Moderation
+    moderateProduct(id, data) {
+        return request(`/api/products/${id}/moderate`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    },
+
+    // Wishlists
+    getWishlists(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/wishlists${qs ? '?' + qs : ''}`);
+    },
+    createWishlist(data) {
+        return request('/api/wishlists', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteWishlist(id) {
+        return request(`/api/wishlists/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    // Orders
+    getOrders(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/orders${qs ? '?' + qs : ''}`);
+    },
+    createOrder(data) {
+        return request('/api/orders', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    updateOrder(id, data) {
+        return request(`/api/orders/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteOrder(id) {
+        return request(`/api/orders/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    // Payments
+    getPayments(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/payments${qs ? '?' + qs : ''}`);
+    },
+    createPayment(data) {
+        return request('/api/payments', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+
+    // Product Photos
+    getProductPhotos(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/product-photos${qs ? '?' + qs : ''}`);
+    },
+    createProductPhoto(data) {
+        return request('/api/product-photos', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteProductPhoto(id) {
+        return request(`/api/product-photos/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    // Reviews
+    getReviews(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/reviews${qs ? '?' + qs : ''}`);
+    },
+    createReview(data) {
+        return request('/api/reviews', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteReview(id) {
+        return request(`/api/reviews/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    // Conversations & Messages
+    getConversations(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/conversations${qs ? '?' + qs : ''}`);
+    },
+    createConversation(data) {
+        return request('/api/conversations', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    getConversation(id) {
+        return request(`/api/conversations/${id}`);
+    },
+    createMessage(data) {
+        return request('/api/messages', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
 };

@@ -32,6 +32,8 @@ class UpdateUserRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
+            'role' => ['sometimes', 'string', Rule::in(['buyer', 'seller', 'admin'])],
+            'status' => ['sometimes', 'string', Rule::in(['active', 'blocked'])],
             'password' => ['sometimes', 'string', 'min:8', 'max:255'],
         ];
     }

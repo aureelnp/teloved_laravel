@@ -8,6 +8,8 @@ import { Api } from './api.js';
 import { CategoriesPage } from './categories.js';
 import { ProductsPage } from './products.js';
 import { UsersPage } from './users.js';
+import { OrdersPage } from './orders.js';
+import { InteractionsPage } from './interactions.js';
 
 // Confirmation Modal Helper
 export const ConfirmModal = {
@@ -102,5 +104,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (document.getElementById('users-view-root')) {
         UsersPage.init();
+    }
+    if (document.getElementById('orders-view-root')) {
+        OrdersPage.init();
+    }
+    if (document.getElementById('interactions-view-root')) {
+        InteractionsPage.init();
     }
 });

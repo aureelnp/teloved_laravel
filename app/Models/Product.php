@@ -7,8 +7,22 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'category_id', 'name', 'slug', 'description', 'price', 'stock', 'is_active'])]
+#[Fillable([
+    'user_id',
+    'category_id',
+    'name',
+    'slug',
+    'description',
+    'price',
+    'stock',
+    'is_active',
+    'moderation_status',
+    'video_url',
+    'serial_number',
+    'rejection_reason',
+])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -46,5 +60,35 @@ class Product extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Foto-foto produk.
+     *
+     * @return HasMany<ProductPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProductPhoto::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Ulasan produk.
+     *
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Wishlist yang menyimpan produk ini.
+     *
+     * @return HasMany<Wishlist, $this>
+     */
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
     }
 }
