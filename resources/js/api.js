@@ -162,6 +162,12 @@ export const Api = {
             body: JSON.stringify(data),
         });
     },
+    updateWishlist(id, data) {
+        return request(`/api/wishlists/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    },
     deleteWishlist(id) {
         return request(`/api/wishlists/${id}`, {
             method: 'DELETE',
@@ -202,6 +208,17 @@ export const Api = {
             body: JSON.stringify(data),
         });
     },
+    updatePayment(id, data) {
+        return request(`/api/payments/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    },
+    deletePayment(id) {
+        return request(`/api/payments/${id}`, {
+            method: 'DELETE',
+        });
+    },
 
     // Product Photos
     getProductPhotos(params = {}) {
@@ -211,6 +228,12 @@ export const Api = {
     createProductPhoto(data) {
         return request('/api/product-photos', {
             method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    updateProductPhoto(id, data) {
+        return request(`/api/product-photos/${id}`, {
+            method: 'PUT',
             body: JSON.stringify(data),
         });
     },
@@ -228,6 +251,12 @@ export const Api = {
     createReview(data) {
         return request('/api/reviews', {
             method: 'POST',
+            body: JSON.stringify(data),
+        });
+    },
+    updateReview(id, data) {
+        return request(`/api/reviews/${id}`, {
+            method: 'PUT',
             body: JSON.stringify(data),
         });
     },
@@ -251,10 +280,36 @@ export const Api = {
     getConversation(id) {
         return request(`/api/conversations/${id}`);
     },
+    updateConversation(id, data) {
+        return request(`/api/conversations/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteConversation(id) {
+        return request(`/api/conversations/${id}`, {
+            method: 'DELETE',
+        });
+    },
+    getMessages(params = {}) {
+        const qs = new URLSearchParams(params).toString();
+        return request(`/api/messages${qs ? '?' + qs : ''}`);
+    },
     createMessage(data) {
         return request('/api/messages', {
             method: 'POST',
             body: JSON.stringify(data),
+        });
+    },
+    updateMessage(id, data) {
+        return request(`/api/messages/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    },
+    deleteMessage(id) {
+        return request(`/api/messages/${id}`, {
+            method: 'DELETE',
         });
     },
 };

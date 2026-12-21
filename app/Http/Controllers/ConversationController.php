@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Requests\StoreConversationRequest;
+use App\Http\Requests\UpdateConversationRequest;
 use App\Models\Conversation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,23 @@ class ConversationController extends Controller
             $conversation->load(['buyer', 'seller', 'product', 'messages.sender']),
             'Detail percakapan berhasil diambil.'
         );
+    }
+
+    /**
+     * Update the specified conversation.
+     */
+    public function update(UpdateConversationRequest $request, Conversation $conversation): JsonResponse
+    {
+        try {
+            $conversation->update($request->validated());
+
+            return $this->success(
+                $conversation->refresh()->load(['buyer', 'seller', 'product', 'messages']),
+                'Percakapan berhasil diperbarui.'
+            );
+        } catch (\Throwable $exception) {
+            return $this->handleException($exception, 'Gagal memperbarui percakapan.');
+        }
     }
 
     /**

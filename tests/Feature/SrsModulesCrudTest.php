@@ -57,6 +57,7 @@ class SrsModulesCrudTest extends TestCase
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $product = Product::factory()->create();
+        $otherProduct = Product::factory()->create();
 
         $create = $this->postJson('/api/wishlists', [
             'user_id' => $buyer->id,
@@ -71,10 +72,23 @@ class SrsModulesCrudTest extends TestCase
             'product_id' => $product->id,
         ])->assertUnprocessable();
 
+        // Read
         $this->getJson("/api/wishlists?user_id={$buyer->id}")
             ->assertOk()
             ->assertJsonCount(1, 'data');
 
+        // Update
+        $this->putJson("/api/wishlists/{$wishlistId}", [
+            'product_id' => $otherProduct->id,
+        ])->assertOk()
+            ->assertJsonPath('data.product_id', $otherProduct->id);
+
+        $this->assertDatabaseHas('wishlists', [
+            'id' => $wishlistId,
+            'product_id' => $otherProduct->id,
+        ]);
+
+        // Delete
         $this->deleteJson("/api/wishlists/{$wishlistId}")
             ->assertOk();
 
@@ -127,8 +141,8 @@ class SrsModulesCrudTest extends TestCase
         $this->putJson("/api/orders/{$orderId}", ['status' => 'shipped'])->assertOk();
         $this->putJson("/api/orders/{$orderId}", ['status' => 'completed'])->assertOk();
 
-        // 5. Review succeeds after completed, duplicate prevented
-        $this->postJson('/api/reviews', [
+        // 5. Review succeeds after completed, duplicate prevented, then update & delete
+        $reviewRes = $this->postJson('/api/reviews', [
             'user_id' => $buyer->id,
             'product_id' => $product->id,
             'order_id' => $orderId,
@@ -136,12 +150,34 @@ class SrsModulesCrudTest extends TestCase
             'comment' => 'Barang sesuai ekspektasi!',
         ])->assertCreated();
 
+        $reviewId = $reviewRes->json('data.id');
+
         $this->postJson('/api/reviews', [
             'user_id' => $buyer->id,
             'product_id' => $product->id,
             'order_id' => $orderId,
             'rating' => 4,
         ])->assertStatus(409);
+
+        $this->putJson("/api/reviews/{$reviewId}", [
+            'rating' => 4,
+            'comment' => 'Pengiriman cepat, kondisi bagus.',
+        ])->assertOk()->assertJsonPath('data.rating', 4);
+
+        $this->deleteJson("/api/reviews/{$reviewId}")->assertOk();
+        $this->assertDatabaseMissing('reviews', ['id' => $reviewId]);
+
+        // 6. Payment read, update, delete
+        $paymentId = $this->getJson("/api/payments?order_id={$orderId}")
+            ->assertOk()
+            ->json('data.0.id');
+
+        $this->putJson("/api/payments/{$paymentId}", [
+            'method' => 'transfer',
+        ])->assertOk()->assertJsonPath('data.method', 'transfer');
+
+        $this->deleteJson("/api/payments/{$paymentId}")->assertOk();
+        $this->assertDatabaseMissing('payments', ['id' => $paymentId]);
     }
 
     public function test_order_cancellation_restores_stock(): void
@@ -176,8 +212,9 @@ class SrsModulesCrudTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         $outsider = User::factory()->create(['role' => 'buyer']);
         $product = Product::factory()->create(['user_id' => $seller->id]);
+        $secondProduct = Product::factory()->create(['user_id' => $seller->id]);
 
-        // Product photos
+        // Product photos: Create, Read, Update, Delete
         $photo1 = $this->postJson('/api/product-photos', [
             'product_id' => $product->id,
             'photo_url' => 'https://example.com/1.jpg',
@@ -193,7 +230,17 @@ class SrsModulesCrudTest extends TestCase
         $this->assertDatabaseHas('product_photos', ['id' => $photo1->json('data.id'), 'is_primary' => false]);
         $this->assertDatabaseHas('product_photos', ['id' => $photo2->json('data.id'), 'is_primary' => true]);
 
-        // Conversation & Messages
+        $this->getJson("/api/product-photos?product_id={$product->id}")->assertOk()->assertJsonCount(2, 'data');
+
+        $this->putJson("/api/product-photos/{$photo1->json('data.id')}", [
+            'photo_url' => 'https://example.com/1-updated.jpg',
+            'is_primary' => true,
+        ])->assertOk()->assertJsonPath('data.photo_url', 'https://example.com/1-updated.jpg');
+
+        $this->deleteJson("/api/product-photos/{$photo2->json('data.id')}")->assertOk();
+        $this->assertDatabaseMissing('product_photos', ['id' => $photo2->json('data.id')]);
+
+        // Conversation: Create, Read, Update, Delete
         $conv = $this->postJson('/api/conversations', [
             'buyer_id' => $buyer->id,
             'seller_id' => $seller->id,
@@ -202,17 +249,37 @@ class SrsModulesCrudTest extends TestCase
 
         $convId = $conv->json('data.id');
 
-        $this->postJson('/api/messages', [
+        $this->getJson("/api/conversations/{$convId}")->assertOk();
+        $this->putJson("/api/conversations/{$convId}", [
+            'product_id' => $secondProduct->id,
+        ])->assertOk()->assertJsonPath('data.product_id', $secondProduct->id);
+
+        // Messages: Create, Read, Update, Delete
+        $msg = $this->postJson('/api/messages', [
             'conversation_id' => $convId,
             'sender_id' => $buyer->id,
             'body' => 'Halo kak, barang masih ready?',
         ])->assertCreated();
+
+        $msgId = $msg->json('data.id');
+
+        $this->getJson("/api/messages?conversation_id={$convId}")->assertOk()->assertJsonCount(1, 'data');
+
+        $this->putJson("/api/messages/{$msgId}", [
+            'body' => 'Halo kak, apakah masih ready?',
+        ])->assertOk()->assertJsonPath('data.body', 'Halo kak, apakah masih ready?');
 
         $this->postJson('/api/messages', [
             'conversation_id' => $convId,
             'sender_id' => $outsider->id,
             'body' => 'Pesan penyusup',
         ])->assertStatus(403);
+
+        $this->deleteJson("/api/messages/{$msgId}")->assertOk();
+        $this->assertDatabaseMissing('messages', ['id' => $msgId]);
+
+        $this->deleteJson("/api/conversations/{$convId}")->assertOk();
+        $this->assertDatabaseMissing('conversations', ['id' => $convId]);
     }
 
     public function test_new_frontend_pages_render(): void

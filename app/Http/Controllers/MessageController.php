@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Requests\StoreMessageRequest;
+use App\Http\Requests\UpdateMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Http\JsonResponse;
@@ -62,6 +63,23 @@ class MessageController extends Controller
     public function show(Message $message): JsonResponse
     {
         return $this->success($message->load(['conversation', 'sender']), 'Detail pesan berhasil diambil.');
+    }
+
+    /**
+     * Update the specified message (edit body or mark as read).
+     */
+    public function update(UpdateMessageRequest $request, Message $message): JsonResponse
+    {
+        try {
+            $message->update($request->validated());
+
+            return $this->success(
+                $message->refresh()->load(['conversation', 'sender']),
+                'Pesan berhasil diperbarui.'
+            );
+        } catch (\Throwable $exception) {
+            return $this->handleException($exception, 'Gagal memperbarui pesan.');
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Requests\StoreWishlistRequest;
+use App\Http\Requests\UpdateWishlistRequest;
 use App\Models\Wishlist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,23 @@ class WishlistController extends Controller
             $wishlist->load(['user', 'product.category']),
             'Detail wishlist berhasil diambil.'
         );
+    }
+
+    /**
+     * Update the specified wishlist item.
+     */
+    public function update(UpdateWishlistRequest $request, Wishlist $wishlist): JsonResponse
+    {
+        try {
+            $wishlist->update($request->validated());
+
+            return $this->success(
+                $wishlist->refresh()->load(['user', 'product.category']),
+                'Wishlist berhasil diperbarui.'
+            );
+        } catch (\Throwable $exception) {
+            return $this->handleException($exception, 'Gagal memperbarui wishlist.');
+        }
     }
 
     /**
